@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>商品長圖設計報價｜專業提案版</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ===========================================
+       THEME TOKENS
+       =========================================== */
+    :root {
+      --stage-bg: #151a30;
+      --slide-bg: #f5f6f8;
+      --paper: #f5f6f8;
+      --blue: #29345f;
+      --blue-dark: #1d2649;
+      --blue-soft: rgba(41, 52, 95, 0.08);
+      --blue-mid: rgba(41, 52, 95, 0.16);
+      --line: rgba(41, 52, 95, 0.25);
+      --ink: #111111;
+      --muted: #656565;
+      --light: #969696;
+      --white: #ffffff;
+      --font-display: "Space Grotesk", "Noto Sans TC", sans-serif;
+      --font-body: "Noto Sans TC", sans-serif;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* ===========================================
+       RESET
+       =========================================== */
+    * { box-sizing: border-box; }
+    h1, h2, h3, p, ul { margin: 0; }
+    button { font: inherit; }
+
+    /* ===========================================
+       FIXED 16:9 STAGE: MANDATORY BASE STYLES
+       Include this ENTIRE file in every presentation.
+       Slides are authored at 1920×1080 and scaled as a whole.
+       =========================================== */
+
+    /* 1. Lock the browser viewport */
+    html,
+    body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: var(--stage-bg, #000);
+    }
+
+    /* 2. Full-window deck viewport */
+    .deck-viewport {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        background: var(--stage-bg, #000);
+    }
+
+    /* 3. Fixed 16:9 design canvas.
+       JavaScript sets transform: translate(...) scale(...). */
+    .deck-stage {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        transform-origin: 0 0;
+        background: var(--slide-bg, #fff);
+    }
+
+    /* 4. Slides stack inside the fixed stage.
+       Content must be laid out at 1920×1080, not reflowed per device. */
+    .slide {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        display: block;
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        background: var(--slide-bg, #fff);
+    }
+
+    .slide.active,
+    .slide.visible {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+        z-index: 1;
+    }
+
+    /* 5. Keep media inside authored slide bounds */
+    img,
+    video,
+    canvas,
+    svg {
+        max-width: 100%;
+        max-height: 100%;
+    }
+
+    /* 6. Presentation chrome stays outside the slide design system */
+    .deck-controls {
+        position: fixed;
+        left: 50%;
+        bottom: 22px;
+        transform: translateX(-50%);
+        z-index: 1000;
+    }
+
+    /* 7. Print one fixed-size slide per page */
+    @media print {
+        html,
+        body {
+            width: 1920px;
+            height: auto;
+            overflow: visible;
+            background: #fff;
+        }
+
+        .deck-viewport {
+            position: static;
+            overflow: visible;
+            background: #fff;
+        }
+
+        .deck-stage {
+            position: static;
+            width: auto;
+            height: auto;
+            transform: none !important;
+            background: none;
+        }
+
+        .slide {
+            position: relative;
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            width: 1920px;
+            height: 1080px;
+            break-after: page;
+            page-break-after: always;
+        }
+
+        .slide:last-child {
+            break-after: auto;
+            page-break-after: auto;
+        }
+
+        .deck-controls {
+            display: none !important;
+        }
+    }
+
+    /* 8. Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.2s !important;
+        }
+    }
+
+    /* ===========================================
+       SHARED SLIDE SYSTEM
+       =========================================== */
+    body {
+      font-family: var(--font-body);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    .slide {
+      padding: 72px 92px 66px;
+      background:
+        linear-gradient(rgba(41,52,95,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(41,52,95,.03) 1px, transparent 1px),
+        var(--paper);
+      background-size: 48px 48px;
+    }
+    .slide::after {
+      content: "";
+      position: absolute;
+      inset: 24px;
+      border: 1px solid rgba(41,52,95,.11);
+      pointer-events: none;
+    }
+    .topline {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 42px;
+      margin-bottom: 46px;
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      color: var(--blue);
+    }
+    .brand-mark { display: flex; align-items: center; gap: 14px; }
+    .brand-mark::before {
+      content: "";
+      width: 38px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--blue);
+    }
+    .page-no { color: var(--muted); letter-spacing: .14em; }
+    .slide-title {
+      font-family: var(--font-body);
+      font-size: 66px;
+      font-weight: 800;
+      letter-spacing: -.045em;
+      line-height: 1.14;
+    }
+    .slide-title .en {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--blue);
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .subtitle {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 31px;
+      line-height: 1.65;
+    }
+    .footer-note {
+      position: absolute;
+      left: 92px;
+      right: 92px;
+      bottom: 54px;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--light);
+      font-size: 22px;
+      letter-spacing: .03em;
+    }
+    .footer-note .rule { width: 80px; height: 3px; background: var(--blue); }
+
+    /* ===========================================
+       REVEAL ANIMATIONS
+       =========================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity .55s var(--ease), transform .55s var(--ease);
+    }
+    .reveal-left {
+      opacity: 0;
+      transform: translateX(-28px);
+      transition: opacity .6s var(--ease), transform .6s var(--ease);
+    }
+    .reveal-scale {
+      opacity: 0;
+      transform: scale(.97);
+      transition: opacity .55s var(--ease), transform .55s var(--ease);
+    }
+    .slide.active .reveal,
+    .slide.active .reveal-left,
+    .slide.active .reveal-scale,
+    .slide.visible .reveal,
+    .slide.visible .reveal-left,
+    .slide.visible .reveal-scale {
+      opacity: 1;
+      transform: none;
+    }
+    .d1 { transition-delay: .08s; }
+    .d2 { transition-delay: .16s; }
+    .d3 { transition-delay: .24s; }
+    .d4 { transition-delay: .32s; }
+    .d5 { transition-delay: .40s; }
+
+    /* ===========================================
+       SLIDE 1 — COVER
+       =========================================== */
+    .cover { padding: 0; background: var(--paper); }
+    .cover::after { inset: 28px; }
+    .cover-logo,
+    .closing-logo {
+      position: absolute;
+      z-index: 4;
+      width: 142px;
+      height: 142px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+    .cover-logo {
+      left: 116px;
+      top: 66px;
+    }
+    .cover-grid {
+      display: grid;
+      grid-template-columns: .98fr 1.02fr;
+      height: 100%;
+    }
+    .cover-copy {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 94px 52px 90px 116px;
+    }
+    .cover-kicker {
+      margin-bottom: 34px;
+      color: var(--blue);
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .cover h1 {
+      max-width: 820px;
+      font-size: 108px;
+      font-weight: 900;
+      letter-spacing: -.065em;
+      line-height: 1.04;
+    }
+    .cover h1 span { color: var(--blue); }
+    .cover-sub {
+      max-width: 700px;
+      margin-top: 38px;
+      color: var(--muted);
+      font-size: 36px;
+      font-weight: 500;
+      line-height: 1.65;
+    }
+    .platforms {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 52px;
+    }
+    .platforms span {
+      padding: 12px 21px;
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      color: var(--blue);
+      background: var(--blue-soft);
+      font-size: 23px;
+      font-weight: 700;
+    }
+    .cover-visual {
+      position: relative;
+      overflow: hidden;
+      background: var(--blue);
+    }
+    .cover-visual::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: .23;
+      background:
+        linear-gradient(rgba(255,255,255,.22) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.22) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    .product-wall {
+      position: absolute;
+      z-index: 2;
+      inset: 54px 56px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 10px;
+      overflow: hidden;
+    }
+    .product-strip {
+      width: 142px;
+      flex: 0 0 142px;
+      padding: 7px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.92);
+      box-shadow: 0 24px 45px rgba(10,15,35,.28);
+      transform: rotate(-1.2deg);
+    }
+    .product-strip:nth-child(2) {
+      margin-top: 86px;
+      transform: rotate(1.3deg);
+    }
+    .product-strip:nth-child(3) {
+      margin-top: 28px;
+      transform: rotate(-.7deg);
+    }
+    .product-strip:nth-child(4) {
+      margin-top: 112px;
+      transform: rotate(1.1deg);
+    }
+    .product-strip img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+    }
+    .long-page {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 400px;
+      height: 820px;
+      padding: 26px;
+      border-radius: 22px;
+      background: var(--paper);
+      box-shadow: 0 36px 80px rgba(0,0,0,.25);
+      transform: translate(-42%, -50%) rotate(5deg);
+    }
+    .mock-nav { height: 38px; border-bottom: 2px solid var(--ink); display: flex; justify-content: space-between; }
+    .mock-nav i { width: 60px; height: 10px; background: var(--ink); border-radius: 10px; }
+    .mock-hero {
+      height: 250px;
+      margin-top: 20px;
+      padding: 34px 26px;
+      color: var(--white);
+      background: var(--ink);
+      border-radius: 12px;
+    }
+    .mock-hero b { display: block; width: 88%; height: 22px; background: var(--white); margin-bottom: 14px; }
+    .mock-hero b:nth-child(2) { width: 62%; }
+    .mock-hero em { display: block; width: 95px; height: 95px; margin: 34px 0 0 auto; border-radius: 50%; background: var(--blue); }
+    .mock-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+    .mock-row i { height: 130px; border-radius: 10px; background: var(--blue-mid); border: 1px solid var(--line); }
+    .mock-lines { margin-top: 20px; }
+    .mock-lines i { display: block; height: 10px; margin: 11px 0; border-radius: 8px; background: #d9d6c8; }
+    .mock-lines i:nth-child(2) { width: 78%; }
+    .mock-lines i:nth-child(3) { width: 90%; }
+    .mock-cta { height: 62px; margin-top: 22px; border-radius: 999px; background: var(--blue); }
+    .orbit {
+      position: absolute;
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 50%;
+    }
+    .orbit.one { width: 620px; height: 620px; right: -310px; top: -190px; }
+    .orbit.two { width: 340px; height: 340px; left: -100px; bottom: -70px; }
+    .cover-meta {
+      position: absolute;
+      left: 116px;
+      bottom: 58px;
+      color: var(--light);
+      font-family: var(--font-display);
+      font-size: 18px;
+      letter-spacing: .12em;
+    }
+
+    /* ===========================================
+       SLIDE 2 — PACKAGES
+       =========================================== */
+    .package-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 52px;
+    }
+    .package {
+      position: relative;
+      min-height: 565px;
+      padding: 34px 34px 30px;
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      background: rgba(245,246,248,.88);
+    }
+    .package.featured {
+      color: var(--white);
+      border-color: var(--blue);
+      background: var(--blue);
+      transform: translateY(-18px);
+      box-shadow: 0 28px 54px rgba(29,38,73,.20);
+    }
+    .pkg-top { display: flex; justify-content: space-between; align-items: start; }
+    .pkg-index {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      color: var(--blue);
+    }
+    .featured .pkg-index { color: rgba(255,255,255,.7); }
+    .recommended {
+      padding: 8px 14px;
+      border-radius: 999px;
+      color: var(--blue);
+      background: var(--paper);
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .package h3 { margin-top: 72px; font-size: 42px; font-weight: 800; letter-spacing: -.04em; }
+    .blocks {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .featured .blocks { color: rgba(255,255,255,.72); }
+    .price {
+      margin-top: 42px;
+      font-family: var(--font-display);
+      font-size: 55px;
+      font-weight: 700;
+      letter-spacing: -.045em;
+      white-space: nowrap;
+    }
+    .price small { margin-right: 8px; font-size: 24px; letter-spacing: .03em; }
+    .package ul {
+      display: grid;
+      gap: 17px;
+      margin-top: 42px;
+      padding: 26px 0 0;
+      border-top: 1px solid var(--line);
+      list-style: none;
+      color: var(--muted);
+      font-size: 25px;
+    }
+    .featured ul { color: rgba(255,255,255,.83); border-color: rgba(255,255,255,.28); }
+    .package li::before { content: "＋"; margin-right: 10px; color: var(--blue); font-weight: 800; }
+    .featured li::before { color: var(--white); }
+
+    /* ===========================================
+       SLIDE 3 — MARKET RANGE
+       =========================================== */
+    .range-wrap {
+      display: grid;
+      grid-template-columns: 560px 1fr;
+      gap: 72px;
+      margin-top: 42px;
+    }
+    .range-intro {
+      padding: 42px;
+      border-radius: 18px;
+      background: var(--blue);
+      color: var(--white);
+    }
+    .range-intro .big {
+      font-family: var(--font-display);
+      font-size: 114px;
+      font-weight: 700;
+      line-height: .95;
+      letter-spacing: -.07em;
+    }
+    .range-intro .big small { display: block; margin-top: 16px; font-size: 25px; letter-spacing: .08em; }
+    .range-intro p {
+      margin-top: 88px;
+      color: rgba(255,255,255,.78);
+      font-size: 26px;
+      line-height: 1.75;
+    }
+    .range-list { display: grid; gap: 19px; }
+    .range-item {
+      display: grid;
+      grid-template-columns: 210px 1fr 285px;
+      align-items: center;
+      min-height: 112px;
+      padding: 22px 26px;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      background: rgba(245,246,248,.88);
+    }
+    .range-item h3 { font-size: 30px; font-weight: 800; }
+    .bar-track { height: 12px; border-radius: 99px; background: var(--blue-mid); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; background: var(--blue); transform-origin: left; }
+    .w36 { width: 36%; } .w52 { width: 52%; } .w68 { width: 68%; } .w100 { width: 100%; }
+    .range-price {
+      text-align: right;
+      color: var(--blue);
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -.02em;
+    }
+
+    /* ===========================================
+       SLIDE 4 — SCOPE
+       =========================================== */
+    .scope-layout {
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 54px;
+      margin-top: 44px;
+    }
+    .scope-main {
+      padding: 42px;
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      background: var(--blue-soft);
+    }
+    .scope-main h3 { font-size: 34px; font-weight: 800; }
+    .scope-main > p { margin-top: 14px; color: var(--muted); font-size: 26px; }
+    .scope-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 58px;
+    }
+    .scope-step {
+      min-height: 290px;
+      padding: 28px 24px;
+      border-radius: 14px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+    }
+    .scope-step .num {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      color: var(--white);
+      background: var(--blue);
+      font-family: var(--font-display);
+      font-size: 23px;
+      font-weight: 700;
+    }
+    .scope-step h3 { margin-top: 58px; font-size: 28px; }
+    .scope-step p { margin-top: 12px; color: var(--muted); font-size: 23px; line-height: 1.58; }
+    .scope-side { display: grid; gap: 20px; }
+    .scope-card {
+      padding: 30px 32px;
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      background: rgba(245,246,248,.88);
+    }
+    .scope-card.highlight { color: var(--white); border-color: var(--blue); background: var(--blue); }
+    .scope-card label {
+      display: block;
+      color: var(--blue);
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .scope-card.highlight label { color: rgba(255,255,255,.68); }
+    .scope-card strong { display: block; margin-top: 18px; font-size: 31px; line-height: 1.45; }
+    .scope-card p { margin-top: 10px; color: var(--muted); font-size: 24px; line-height: 1.55; }
+    .scope-card.highlight p { color: rgba(255,255,255,.72); }
+
+    /* ===========================================
+       SLIDE 5 — RULES
+       =========================================== */
+    .rules-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      margin-top: 52px;
+    }
+    .rule-card {
+      position: relative;
+      min-height: 530px;
+      padding: 42px;
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      background: rgba(245,246,248,.9);
+    }
+    .rule-card.blue { color: var(--white); background: var(--blue); border-color: var(--blue); }
+    .rule-icon {
+      display: grid;
+      place-items: center;
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      color: var(--blue);
+      background: var(--blue-soft);
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 700;
+    }
+    .blue .rule-icon { color: var(--blue); background: var(--paper); }
+    .rule-card h3 { margin-top: 64px; font-size: 39px; letter-spacing: -.035em; }
+    .rule-value {
+      margin-top: 22px;
+      color: var(--blue);
+      font-family: var(--font-display);
+      font-size: 64px;
+      font-weight: 700;
+      letter-spacing: -.05em;
+    }
+    .blue .rule-value { color: var(--white); }
+    .rule-card p { margin-top: 26px; max-width: 650px; color: var(--muted); font-size: 26px; line-height: 1.65; }
+    .blue p { color: rgba(255,255,255,.76); }
+    .rule-tag {
+      position: absolute;
+      right: 36px;
+      top: 38px;
+      padding: 10px 17px;
+      border-radius: 999px;
+      color: var(--blue);
+      background: var(--blue-soft);
+      font-size: 21px;
+      font-weight: 800;
+    }
+    .blue .rule-tag { color: var(--blue); background: var(--paper); }
+
+    /* ===========================================
+       SLIDE 6 — CLOSING
+       =========================================== */
+    .closing { padding: 0; background: var(--blue); color: var(--white); }
+    .closing::after { border-color: rgba(255,255,255,.18); }
+    .closing-logo {
+      right: 82px;
+      top: 64px;
+      mix-blend-mode: screen;
+      filter: grayscale(1) contrast(1.4);
+    }
+    .closing::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 78% 23%, rgba(255,255,255,.14), transparent 22%),
+        linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px);
+      background-size: auto, 52px 52px, 52px 52px;
+    }
+    .closing-inner {
+      position: relative;
+      z-index: 2;
+      display: block;
+      height: 100%;
+    }
+    .closing-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      width: 100%;
+      padding: 92px 300px 92px 116px;
+    }
+    .closing-kicker {
+      color: rgba(255,255,255,.7);
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .closing h2 {
+      max-width: 1050px;
+      margin-top: 30px;
+      font-size: 88px;
+      font-weight: 900;
+      letter-spacing: -.06em;
+      line-height: 1.08;
+    }
+    .closing p { max-width: 1120px; margin-top: 32px; color: rgba(255,255,255,.82); font-size: 34px; line-height: 1.65; }
+    .closing-actions { display: flex; gap: 14px; margin-top: 46px; }
+    .closing-actions span {
+      padding: 15px 24px;
+      border: 1px solid rgba(255,255,255,.34);
+      border-radius: 999px;
+      font-size: 23px;
+      font-weight: 700;
+    }
+    /* ===========================================
+       PRESENTATION CONTROLS
+       =========================================== */
+    .deck-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 7px 10px;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 999px;
+      background: rgba(10,17,55,.76);
+      box-shadow: 0 8px 30px rgba(0,0,0,.22);
+      backdrop-filter: blur(14px);
+      opacity: .18;
+      transition: opacity .25s ease;
+    }
+    .deck-controls:hover { opacity: 1; }
+    .deck-controls button {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 50%;
+      color: var(--white);
+      background: transparent;
+      cursor: pointer;
+    }
+    .deck-controls button:hover { background: rgba(255,255,255,.14); }
+    .deck-counter {
+      min-width: 62px;
+      text-align: center;
+      color: rgba(255,255,255,.8);
+      font-family: var(--font-display);
+      font-size: 13px;
+    }
+    .edit-hotzone { position: fixed; left: 0; top: 0; width: 82px; height: 82px; z-index: 10000; }
+    .edit-toggle {
+      position: fixed;
+      left: 18px;
+      top: 18px;
+      z-index: 10001;
+      width: 45px;
+      height: 45px;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 50%;
+      color: var(--white);
+      background: rgba(10,17,55,.86);
+      opacity: 0;
+      pointer-events: none;
+      cursor: pointer;
+      transition: opacity .25s ease, transform .25s ease;
+    }
+    .edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+    .edit-toggle.active { transform: rotate(-12deg); background: var(--blue); }
+    [contenteditable="true"] { outline: 2px dashed rgba(41,52,95,.5); outline-offset: 5px; cursor: text; }
+    .save-toast {
+      position: fixed;
+      left: 50%;
+      top: 24px;
+      z-index: 10002;
+      padding: 12px 20px;
+      border-radius: 999px;
+      color: var(--white);
+      background: rgba(10,17,55,.9);
+      font-size: 14px;
+      opacity: 0;
+      transform: translate(-50%, -10px);
+      transition: .25s ease;
+    }
+    .save-toast.show { opacity: 1; transform: translate(-50%, 0); }
+  </style>
+</head>
+<body>
+  <div class="deck-viewport">
+    <main class="deck-stage" id="deckStage">
+      <!-- ===========================================
+           SLIDE 01 — COVER
+           =========================================== -->
+      <section class="slide cover active">
+        <img class="cover-logo reveal-scale d1" src="logo.jpg" alt="Lemon Water Logo">
+        <div class="cover-grid">
+          <div class="cover-copy">
+            <div class="cover-kicker reveal d1">E-commerce Visual Proposal</div>
+            <h1 class="reveal d2">商品長圖<br><span>設計報價</span></h1>
+            <p class="cover-sub reveal d3">從資訊架構、商品修圖到完整視覺，打造能說服顧客、承接轉換的商品頁。</p>
+            <div class="platforms reveal d4">
+              <span>蝦皮 Shopee</span><span>Momo</span><span>品牌官網</span><span>Landing Page</span>
+            </div>
+            <div class="cover-meta reveal d5">PRICE GUIDE · 2026</div>
+          </div>
+          <div class="cover-visual">
+            <div class="orbit one"></div><div class="orbit two"></div>
+            <div class="product-wall" aria-label="商品長圖設計作品">
+              <figure class="product-strip reveal-scale d1"><img src="商品1.png" alt="保健美容商品長圖設計"></figure>
+              <figure class="product-strip reveal-scale d2"><img src="商品2.png" alt="美妝產品商品長圖設計"></figure>
+              <figure class="product-strip reveal-scale d3"><img src="商品3.png" alt="食品商品長圖設計"></figure>
+              <figure class="product-strip reveal-scale d4"><img src="商品4.png" alt="溫泉產品商品長圖設計"></figure>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===========================================
+           SLIDE 02 — PACKAGE PRICING
+           =========================================== -->
+      <section class="slide">
+        <div class="topline"><div class="brand-mark">LONG-FORM DESIGN</div><div class="page-no">02 / 06</div></div>
+        <h2 class="slide-title reveal"><span class="en">Pricing by sections</span>依區塊數選擇合適方案</h2>
+        <p class="subtitle reveal d1">區塊可包含主視覺、核心賣點、情境溝通、規格資訊、比較表與行動呼籲。</p>
+        <div class="package-grid">
+          <article class="package reveal-scale d2">
+            <div class="pkg-top"><span class="pkg-index">01 · BASIC</span></div>
+            <h3>基礎方案</h3><div class="blocks">5 個內容區塊</div>
+            <div class="price"><small>NT$</small>5,000–6,000</div>
+            <ul><li>適合單純商品與短頁需求</li><li>聚焦核心賣點與基本資訊</li><li>快速建立完整商品頁骨架</li></ul>
+          </article>
+          <article class="package featured reveal-scale d3">
+            <div class="pkg-top"><span class="pkg-index">02 · STANDARD</span><span class="recommended">推薦</span></div>
+            <h3>標準方案</h3><div class="blocks">8 個內容區塊</div>
+            <div class="price"><small>NT$</small>7,000–8,000</div>
+            <ul><li>適合多數品牌商品頁</li><li>兼顧資訊完整與閱讀節奏</li><li>可建立較完整的轉換敘事</li></ul>
+          </article>
+          <article class="package reveal-scale d4">
+            <div class="pkg-top"><span class="pkg-index">03 · COMPLETE</span></div>
+            <h3>完整方案</h3><div class="blocks">12 個內容區塊</div>
+            <div class="price"><small>NT$</small>15,000</div>
+            <ul><li>適合高單價或資訊密集產品</li><li>完整鋪陳品牌、痛點與證據</li><li>支援更細緻的情境與規格說明</li></ul>
+          </article>
+        </div>
+        <div class="footer-note"><span>實際報價依素材完整度與視覺複雜度調整</span><span class="rule"></span></div>
+      </section>
+
+      <!-- ===========================================
+           SLIDE 03 — SUGGESTED MARKET RANGES
+           =========================================== -->
+      <section class="slide">
+        <div class="topline"><div class="brand-mark">MARKET POSITIONING</div><div class="page-no">03 / 06</div></div>
+        <h2 class="slide-title reveal"><span class="en">Suggested pricing range</span>依產業與溝通難度調整</h2>
+        <div class="range-wrap">
+          <aside class="range-intro reveal-left d1">
+            <div class="big">8K<small>市場建議起價 · NT$</small></div>
+            <p>產品專業度、資訊複雜度、素材品質與品牌調性，都會直接影響策略規劃與設計工時。</p>
+          </aside>
+          <div class="range-list">
+            <div class="range-item reveal d1"><h3>一般商品頁</h3><div class="bar-track"><div class="bar-fill w36"></div></div><div class="range-price">NT$8,000–10,000</div></div>
+            <div class="range-item reveal d2"><h3>美妝／保健</h3><div class="bar-track"><div class="bar-fill w52"></div></div><div class="range-price">NT$8,000–15,000</div></div>
+            <div class="range-item reveal d3"><h3>科技／B2B</h3><div class="bar-track"><div class="bar-fill w68"></div></div><div class="range-price">NT$10,000–20,000</div></div>
+            <div class="range-item reveal d4"><h3>AI／SaaS</h3><div class="bar-track"><div class="bar-fill w100"></div></div><div class="range-price">NT$15,000–30,000+</div></div>
+          </div>
+        </div>
+        <div class="footer-note"><span>複雜服務需投入更多資訊梳理、視覺轉譯與決策溝通</span><span class="rule"></span></div>
+      </section>
+
+      <!-- ===========================================
+           SLIDE 04 — SERVICE SCOPE
+           =========================================== -->
+      <section class="slide">
+        <div class="topline"><div class="brand-mark">SERVICE SCOPE</div><div class="page-no">04 / 06</div></div>
+        <h2 class="slide-title reveal"><span class="en">What is included</span>不只是排版，而是完整頁面設計</h2>
+        <div class="scope-layout">
+          <div class="scope-main reveal-scale d1">
+            <h3>商品長圖設計｜8–10 區塊</h3>
+            <p>從素材整理到頁面視覺，一次完成主要設計流程。</p>
+            <div class="scope-steps">
+              <div class="scope-step"><div class="num">01</div><h3>版面規劃</h3><p>梳理資訊順序，建立閱讀節奏與區塊架構。</p></div>
+              <div class="scope-step"><div class="num">02</div><h3>商品修圖</h3><p>針對既有商品素材進行基本優化與畫面整合。</p></div>
+              <div class="scope-step"><div class="num">03</div><h3>視覺設計</h3><p>依品牌與產品特性完成頁面風格、圖文與細節。</p></div>
+            </div>
+          </div>
+          <div class="scope-side">
+            <article class="scope-card highlight reveal d2"><label>Included</label><strong>從架構到視覺的完整交付</strong><p>讓頁面資訊更易懂，也讓品牌呈現更一致。</p></article>
+            <article class="scope-card reveal d3"><label>Not Included</label><strong>不含商品拍攝</strong><p>需由委託方提供可使用的商品照片、文案與品牌素材。</p></article>
+            <article class="scope-card reveal d4"><label>Best Fit</label><strong>電商上架、官網產品頁、廣告承接頁</strong></article>
+          </div>
+        </div>
+        <div class="footer-note"><span>素材不足、需大量去背合成或插畫製作時將另行評估</span><span class="rule"></span></div>
+      </section>
+
+      <!-- ===========================================
+           SLIDE 05 — REVISION & EXTENSION RULES
+           =========================================== -->
+      <section class="slide">
+        <div class="topline"><div class="brand-mark">PROJECT RULES</div><div class="page-no">05 / 06</div></div>
+        <h2 class="slide-title reveal"><span class="en">Revision & extension</span>合作範圍清楚，溝通更有效率</h2>
+        <div class="rules-grid">
+          <article class="rule-card reveal-scale d1">
+            <span class="rule-tag">修改機制</span><div class="rule-icon">R1</div>
+            <h3>初稿與微調</h3>
+            <div class="rule-value">1 版 ＋ 3 次</div>
+            <p>包含一版完整初稿與三次細節微調。超過三次，或涉及方向重製與大幅內容變更，將另計修改費用。</p>
+          </article>
+          <article class="rule-card blue reveal-scale d2">
+            <span class="rule-tag">延伸計價</span><div class="rule-icon">＋1</div>
+            <h3>增加內容區塊</h3>
+            <div class="rule-value">NT$800–1,000</div>
+            <p>每延伸增加一個區塊計價。實際費用依區塊資訊量、修圖合成與視覺複雜度確認。</p>
+          </article>
+        </div>
+        <div class="footer-note"><span>集中回饋能有效維持時程與設計品質</span><span class="rule"></span></div>
+      </section>
+
+      <!-- ===========================================
+           SLIDE 06 — CLOSING
+           =========================================== -->
+      <section class="slide closing">
+        <img class="closing-logo reveal-scale d1" src="logo.jpg" alt="Lemon Water Logo">
+        <div class="closing-inner">
+          <div class="closing-copy">
+            <div class="closing-kicker reveal d1">Start with a clear brief</div>
+            <h2 class="reveal d2">讓商品頁，<br>替品牌好好說話。</h2>
+            <p class="reveal d3">確認商品類型、預計區塊數與現有素材後，即可進一步提供正式報價與製作排程。</p>
+            <div class="closing-actions reveal d4"><span>商品資料</span><span>品牌素材</span><span>參考風格</span><span>預計上線日</span></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===========================================
+       DECK UI
+       =========================================== -->
+  <div class="deck-controls">
+    <button id="prevBtn" aria-label="上一頁">←</button>
+    <div class="deck-counter" id="counter">01 / 06</div>
+    <button id="nextBtn" aria-label="下一頁">→</button>
+  </div>
+  <div class="edit-hotzone" title="編輯模式"></div>
+  <button class="edit-toggle" id="editToggle" title="編輯模式（E）">✎</button>
+  <div class="save-toast" id="saveToast">內容已儲存在此瀏覽器</div>
+
+  <script>
+    /* ===========================================
+       SLIDE PRESENTATION CONTROLLER
+       =========================================== */
+    class SlidePresentation {
+      constructor() {
+        this.slides = [...document.querySelectorAll(".slide")];
+        this.currentSlide = 0;
+        this.stage = document.getElementById("deckStage");
+        this.counter = document.getElementById("counter");
+        this.locked = false;
+        this.setupStageScale();
+        this.setupKeyboardNav();
+        this.setupTouchNav();
+        this.setupWheelNav();
+        document.getElementById("prevBtn").addEventListener("click", () => this.prev());
+        document.getElementById("nextBtn").addEventListener("click", () => this.next());
+        this.showSlide(0);
+      }
+
+      setupStageScale() {
+        const scale = () => {
+          const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+          const x = (window.innerWidth - 1920 * factor) / 2;
+          const y = (window.innerHeight - 1080 * factor) / 2;
+          this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+        };
+        scale();
+        window.addEventListener("resize", scale);
+      }
+
+      setupKeyboardNav() {
+        document.addEventListener("keydown", (event) => {
+          if (event.target.getAttribute("contenteditable") === "true") return;
+          if (["ArrowRight", "ArrowDown", " ", "PageDown"].includes(event.key)) {
+            event.preventDefault(); this.next();
+          }
+          if (["ArrowLeft", "ArrowUp", "PageUp"].includes(event.key)) {
+            event.preventDefault(); this.prev();
+          }
+          if (event.key === "Home") this.showSlide(0);
+          if (event.key === "End") this.showSlide(this.slides.length - 1);
+        });
+      }
+
+      setupTouchNav() {
+        let startX = 0;
+        this.stage.addEventListener("touchstart", (event) => { startX = event.changedTouches[0].screenX; }, { passive: true });
+        this.stage.addEventListener("touchend", (event) => {
+          const delta = event.changedTouches[0].screenX - startX;
+          if (Math.abs(delta) > 55) delta < 0 ? this.next() : this.prev();
+        }, { passive: true });
+      }
+
+      setupWheelNav() {
+        window.addEventListener("wheel", (event) => {
+          if (this.locked || Math.abs(event.deltaY) < 20) return;
+          this.locked = true;
+          event.deltaY > 0 ? this.next() : this.prev();
+          setTimeout(() => { this.locked = false; }, 650);
+        }, { passive: true });
+      }
+
+      showSlide(index) {
+        this.currentSlide = Math.max(0, Math.min(index, this.slides.length - 1));
+        this.slides.forEach((slide, i) => {
+          const active = i === this.currentSlide;
+          slide.classList.toggle("active", active);
+          slide.classList.toggle("visible", active);
+        });
+        this.counter.textContent = `${String(this.currentSlide + 1).padStart(2, "0")} / ${String(this.slides.length).padStart(2, "0")}`;
+        location.hash = `slide-${this.currentSlide + 1}`;
+      }
+      next() { this.showSlide(this.currentSlide + 1); }
+      prev() { this.showSlide(this.currentSlide - 1); }
+    }
+
+    /* ===========================================
+       INLINE EDITOR
+       =========================================== */
+    class InlineEditor {
+      constructor() {
+        this.isActive = false;
+        this.storageKey = "long-form-quote-deck-v1";
+        this.editable = [...document.querySelectorAll("h1, h2, h3, p, li, span, strong, label, .price, .rule-value, .range-price")];
+        this.restore();
+      }
+      toggleEditMode() {
+        this.isActive = !this.isActive;
+        document.getElementById("editToggle").classList.toggle("active", this.isActive);
+        this.editable.forEach((el) => el.setAttribute("contenteditable", String(this.isActive)));
+        if (!this.isActive) this.save();
+      }
+      save() {
+        const content = this.editable.map((el) => el.innerHTML);
+        localStorage.setItem(this.storageKey, JSON.stringify(content));
+        const toast = document.getElementById("saveToast");
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 1400);
+      }
+      restore() {
+        const saved = localStorage.getItem(this.storageKey);
+        if (!saved) return;
+        try {
+          JSON.parse(saved).forEach((html, index) => {
+            if (this.editable[index]) this.editable[index].innerHTML = html;
+          });
+        } catch (_) {}
+      }
+    }
+
+    const presentation = new SlidePresentation();
+    const editor = new InlineEditor();
+
+    /* ===========================================
+       EDIT MODE INTERACTIONS
+       =========================================== */
+    const hotzone = document.querySelector(".edit-hotzone");
+    const editToggle = document.getElementById("editToggle");
+    let hideTimeout = null;
+    hotzone.addEventListener("mouseenter", () => { clearTimeout(hideTimeout); editToggle.classList.add("show"); });
+    hotzone.addEventListener("mouseleave", () => {
+      hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove("show"); }, 400);
+    });
+    editToggle.addEventListener("mouseenter", () => clearTimeout(hideTimeout));
+    editToggle.addEventListener("mouseleave", () => {
+      hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove("show"); }, 400);
+    });
+    hotzone.addEventListener("click", () => editor.toggleEditMode());
+    editToggle.addEventListener("click", () => editor.toggleEditMode());
+    document.addEventListener("keydown", (event) => {
+      if ((event.key === "e" || event.key === "E") && event.target.getAttribute("contenteditable") !== "true") editor.toggleEditMode();
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+        event.preventDefault(); editor.save();
+      }
+    });
+
+    /* ===========================================
+       INITIAL HASH ROUTING
+       =========================================== */
+    const initial = Number((location.hash.match(/slide-(\d+)/) || [])[1]);
+    if (initial) presentation.showSlide(initial - 1);
+  </script>
+</body>
+</html>
